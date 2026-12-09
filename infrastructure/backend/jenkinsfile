@@ -10,8 +10,7 @@ pipeline {
     }
 
     stages {
-
-        stage('Terraform Destroy') {
+        stage('Destroy All Backend Infrastructure') {
             steps {
                 withCredentials([[
                     $class: 'AmazonWebServicesCredentialsBinding',
@@ -21,8 +20,19 @@ pipeline {
                 ]]) {
                     dir(env.TF_DIR) {
                         sh '''
+                            echo "Initializing Terraform..."
                             terraform init -input=false
-                            terraform destroy -input=false -auto-approve -var-file=terraform.tfvars
+
+                            echo "Validating Terraform configuration..."
+                            terraform validate
+
+                            echo "Destroying all backend infrastructure..."
+                            terraform destroy \
+                                -input=false \
+                                -auto-approve \
+                                -var-file=terraform.tfvars
+
+                            echo "Backend infrastructure destroyed successfully!"
                         '''
                     }
                 }
@@ -32,10 +42,10 @@ pipeline {
 
     post {
         success {
-            echo 'Backend infrastructure destroyed successfully!'
+            echo 'SUCCESS: All backend Terraform infrastructure destroyed!'
         }
         failure {
-            echo 'Backend infrastructure destroy failed. Check the console logs.'
+            echo 'FAILED: Check Jenkins console output for errors.'
         }
     }
 }
