@@ -19,7 +19,7 @@ pipeline {
         )
         string(
             name: 'CLOUDFRONT_DISTRIBUTION_ID',
-            defaultValue: 'E3HUSWWX8EETWZ',
+            defaultValue: 'E2FMWBU4S9OD8J',
             description: 'CloudFront distribution ID (e.g. E1234567890ABC)'
         )
         string(
